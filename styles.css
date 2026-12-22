@@ -483,6 +483,18 @@ figure {
   border-top: 2px solid var(--ink);
 }
 
+.loc__photo {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+/* Keep the Bollinger wall sign in frame. */
+#walnut-creek .loc__photo {
+  object-position: top;
+}
+
 .loc h3 {
   font-size: 1.9rem;
 }
@@ -692,6 +704,12 @@ figure {
   aspect-ratio: 3 / 2;
   object-fit: cover;
   border-radius: 4px;
+}
+
+.about__photo figcaption {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 0.9375rem;
 }
 
 .care {
