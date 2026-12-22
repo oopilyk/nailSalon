@@ -1,0 +1,886 @@
+:root {
+  /* Layout: the first screen is a phone book. Four salons, four call buttons.
+     Lacquer red is used only for call actions, so booking is always the reddest thing on screen. */
+  --paper: #ffffff;
+  --blush: #f7f0ee;
+  --ink: #24191c;
+  --muted: #6a5c5f;
+  --line: #e6dad8;
+  --line-strong: #d6c5c3;
+  --lacquer: #a3122a;
+  --lacquer-deep: #7f0c1f;
+  --gold: #8c7340;
+  --gold-soft: #c9b48a;
+  --open: #1b7447;
+
+  --display: "Bodoni Moda", "Didot", "Bodoni MT", Georgia, serif;
+  --body: "Jost", "Avenir Next", "Century Gothic", system-ui, sans-serif;
+
+  --wrap: 1160px;
+  --gutter: clamp(16px, 4vw, 40px);
+  --header-h: 72px;
+
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--header-h) + 16px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1.0625rem/1.55 var(--body);
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: inherit;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+p,
+figure {
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.wrap {
+  width: min(100% - 2 * var(--gutter), var(--wrap));
+  margin-inline: auto;
+}
+
+.skip {
+  position: absolute;
+  left: 8px;
+  top: -60px;
+  z-index: 50;
+  padding: 10px 16px;
+  background: var(--ink);
+  color: #fff;
+}
+
+.skip:focus {
+  top: 8px;
+}
+
+/* ---------- Buttons ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  min-height: 48px;
+  padding: 0.55em 1.25em;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  font: 600 1.0625rem/1.1 var(--body);
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.btn svg {
+  flex: none;
+  width: 1.05em;
+  height: 1.05em;
+}
+
+.btn--call {
+  background: var(--lacquer);
+  color: #fff;
+}
+
+.btn--call:hover {
+  background: var(--lacquer-deep);
+}
+
+.btn--ghost {
+  border-color: var(--ink);
+  background: transparent;
+  color: var(--ink);
+}
+
+.btn--ghost:hover {
+  background: var(--ink);
+  color: #fff;
+}
+
+.text-link {
+  font-weight: 500;
+  text-decoration-color: var(--gold-soft);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
+.text-link:hover {
+  text-decoration-color: var(--ink);
+}
+
+/* ---------- Header ---------- */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+
+.site-header__in {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas: "brand nav book";
+  align-items: center;
+  gap: 0 32px;
+  min-height: var(--header-h);
+}
+
+.brand {
+  grid-area: brand;
+  display: block;
+}
+
+.brand img {
+  width: auto;
+  height: 48px;
+}
+
+.nav {
+  grid-area: nav;
+  display: flex;
+  justify-content: flex-end;
+  gap: 28px;
+}
+
+.nav a {
+  padding: 8px 0;
+  border-bottom: 1px solid transparent;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.nav a:hover {
+  border-bottom-color: var(--ink);
+}
+
+.btn--header {
+  grid-area: book;
+}
+
+@media (max-width: 719px) {
+  :root {
+    --header-h: 96px;
+  }
+
+  .site-header__in {
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "brand book"
+      "nav nav";
+    gap: 0 16px;
+    padding-top: 8px;
+  }
+
+  .brand img {
+    height: 40px;
+  }
+
+  .btn--header {
+    min-height: 44px;
+  }
+
+  .nav {
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 8px;
+    border-top: 1px solid var(--line);
+    overflow-x: auto;
+  }
+
+  .nav a {
+    padding: 7px 0;
+    border-bottom: 0;
+    font-size: 0.9375rem;
+    white-space: nowrap;
+  }
+}
+
+/* ---------- Hero ---------- */
+
+.hero {
+  background: var(--blush);
+}
+
+.hero__in {
+  display: grid;
+  grid-template-areas:
+    "text"
+    "panel"
+    "photo";
+  gap: 28px;
+  padding-block: clamp(28px, 6vw, 72px) clamp(36px, 6vw, 80px);
+}
+
+.hero__text {
+  grid-area: text;
+}
+
+.hero__panel {
+  grid-area: panel;
+}
+
+.hero__photo {
+  grid-area: photo;
+}
+
+@media (min-width: 960px) {
+  .hero__in {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      "text panel"
+      "photo panel";
+    gap: 36px 64px;
+    align-items: start;
+  }
+}
+
+.eyebrow {
+  color: var(--gold);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.hero h1 {
+  margin-top: 14px;
+  font-size: clamp(2.5rem, 6.2vw, 4.5rem);
+  line-height: 1.02;
+}
+
+.hero h1 em {
+  color: var(--lacquer);
+  font-style: italic;
+}
+
+.lede {
+  max-width: 34em;
+  margin-top: 18px;
+  font-size: clamp(1.0625rem, 1.6vw, 1.25rem);
+}
+
+.hero__more {
+  margin-top: 14px;
+}
+
+@media (max-width: 559px) {
+  .hero__in {
+    gap: 20px;
+    padding-top: 22px;
+  }
+}
+
+.hero__photo img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  object-position: 70% 35%;
+  border-radius: 4px;
+}
+
+/* ---------- Booking panel and salon rows (also used inside the dialog) ---------- */
+
+.panel {
+  padding: clamp(16px, 3vw, 28px);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 24px 48px -32px rgba(36, 25, 28, 0.4);
+}
+
+.panel h2,
+.book-dialog h2 {
+  font-size: clamp(1.6rem, 3vw, 2rem);
+}
+
+.panel__sub {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+.salons {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.salon {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+
+.salon:last-child {
+  padding-bottom: 0;
+}
+
+.salon__city {
+  font-size: 1.4rem;
+}
+
+.salon__addr {
+  display: none;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+@media (min-width: 480px) {
+  .salon__addr {
+    display: block;
+  }
+}
+
+@media (max-width: 400px) {
+  .salon__city {
+    font-size: 1.25rem;
+  }
+
+  .salon .btn {
+    min-height: 46px;
+    padding-inline: 0.9em;
+    font-size: 1rem;
+  }
+}
+
+/* On the narrowest phones, drop the icon so "Walnut Creek" stays on one line. */
+@media (max-width: 380px) {
+  .salon .btn svg {
+    display: none;
+  }
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.status::before {
+  content: "";
+  flex: none;
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 50%;
+  background: var(--gold-soft);
+}
+
+.status[data-state="open"] {
+  color: var(--open);
+  font-weight: 500;
+}
+
+.status[data-state="open"]::before {
+  background: var(--open);
+}
+
+.status[data-state="closed"]::before {
+  background: #b9aeb0;
+}
+
+/* ---------- Sections ---------- */
+
+.section {
+  padding-block: clamp(48px, 8vw, 104px);
+}
+
+.section__head {
+  max-width: 40em;
+  margin-bottom: clamp(28px, 4vw, 48px);
+}
+
+.section h2 {
+  font-size: clamp(2rem, 4.2vw, 3rem);
+}
+
+.section__head p {
+  margin-top: 12px;
+  color: var(--muted);
+}
+
+/* ---------- Locations ---------- */
+
+.locs {
+  display: grid;
+  gap: 44px 32px;
+}
+
+@media (min-width: 560px) {
+  .locs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1040px) {
+  .locs {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.loc {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 20px;
+  border-top: 2px solid var(--ink);
+}
+
+.loc h3 {
+  font-size: 1.9rem;
+}
+
+.loc .status {
+  margin-top: -6px;
+}
+
+.loc address {
+  font-style: normal;
+}
+
+.hours {
+  display: grid;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.hours div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 6px 0;
+  border-bottom: 1px dotted var(--line-strong);
+}
+
+.hours dt {
+  color: var(--muted);
+}
+
+.hours dd {
+  margin: 0;
+}
+
+.hours .is-today dt,
+.hours .is-today dd {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.loc__actions {
+  display: grid;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+.loc__email {
+  color: var(--muted);
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Services ---------- */
+
+.services {
+  border-top: 1px solid var(--line);
+}
+
+.menu {
+  display: grid;
+  gap: 24px;
+  padding-block: clamp(28px, 4vw, 48px);
+  border-top: 1px solid var(--line);
+}
+
+.section__head + .menu {
+  padding-top: 0;
+  border-top: 0;
+}
+
+@media (min-width: 900px) {
+  .menu {
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: 72px;
+    align-items: start;
+  }
+}
+
+.menu__side h3 {
+  font-size: clamp(1.7rem, 3vw, 2.25rem);
+}
+
+.menu__side p {
+  margin-top: 8px;
+  color: var(--muted);
+}
+
+/* The arch is a fingernail silhouette. Images only show beside the menu on wide screens. */
+.menu__side img {
+  display: none;
+  width: 100%;
+  margin-top: 24px;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: 999px 999px 4px 4px;
+}
+
+@media (min-width: 900px) {
+  .menu__side img {
+    display: block;
+  }
+}
+
+.price-list {
+  display: grid;
+  gap: 22px;
+  max-width: 44em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.price-list--compact {
+  gap: 14px 56px;
+}
+
+@media (min-width: 600px) {
+  .price-list--compact {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.price__row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.price__name {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.price__dots {
+  flex: 1;
+  min-width: 16px;
+  border-bottom: 1px dotted #bdaeaf;
+  transform: translateY(-4px);
+}
+
+.price__amt {
+  font-size: 1.125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.price__amt small {
+  margin-right: 0.35em;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.price__desc {
+  max-width: 36em;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+.cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 32px;
+  margin-top: clamp(16px, 3vw, 32px);
+  padding: clamp(20px, 3vw, 32px);
+  background: var(--blush);
+  border-radius: 8px;
+}
+
+.cta__text {
+  font-family: var(--display);
+  font-size: clamp(1.35rem, 2.4vw, 1.75rem);
+  line-height: 1.2;
+}
+
+/* ---------- About ---------- */
+
+.about {
+  background: var(--blush);
+}
+
+.about__in {
+  display: grid;
+  gap: 36px;
+}
+
+@media (min-width: 900px) {
+  .about__in {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
+    gap: 80px;
+    align-items: center;
+  }
+}
+
+.about__text p {
+  max-width: 36em;
+  margin-top: 18px;
+}
+
+.about__photo img {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.care {
+  display: grid;
+  gap: 28px;
+  margin-top: clamp(36px, 5vw, 64px);
+  padding-top: clamp(28px, 4vw, 40px);
+  border-top: 1px solid var(--line-strong);
+}
+
+@media (min-width: 760px) {
+  .care {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 48px;
+  }
+}
+
+.care h3 {
+  font-family: var(--body);
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.3;
+}
+
+.care p {
+  margin-top: 6px;
+  color: var(--muted);
+}
+
+/* ---------- Gift cards ---------- */
+
+.gift {
+  padding-block: clamp(40px, 6vw, 72px);
+}
+
+.gift__in {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px 48px;
+}
+
+.gift p {
+  max-width: 34em;
+  margin-top: 10px;
+  color: var(--muted);
+}
+
+/* ---------- Footer ---------- */
+
+.site-footer {
+  padding-block: 56px 28px;
+  background: var(--ink);
+  color: #f3eae9;
+}
+
+.site-footer :focus-visible {
+  outline-color: #fff;
+}
+
+.site-footer__in {
+  display: grid;
+  gap: 36px;
+}
+
+@media (min-width: 760px) {
+  .site-footer__in {
+    grid-template-columns: 1.3fr 1fr 0.7fr;
+    gap: 48px;
+  }
+}
+
+.site-footer__name {
+  font-family: var(--display);
+  font-size: 1.75rem;
+  line-height: 1.1;
+}
+
+.site-footer__note {
+  margin-top: 8px;
+  color: #c9bbbd;
+}
+
+.site-footer__h {
+  color: var(--gold-soft);
+  font-family: var(--body);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.site-footer__list {
+  display: grid;
+  gap: 4px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-footer__list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 19em;
+}
+
+.site-footer__list a {
+  display: inline-block;
+  padding: 5px 0;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+  text-decoration-color: rgba(255, 255, 255, 0.4);
+  text-underline-offset: 4px;
+}
+
+.site-footer__list a:hover {
+  text-decoration-color: #fff;
+}
+
+.site-footer__list span {
+  padding: 5px 0;
+  color: #c9bbbd;
+}
+
+.site-footer__legal {
+  margin-top: 40px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  color: #c9bbbd;
+  font-size: 0.9375rem;
+}
+
+/* ---------- Booking dialog ---------- */
+
+.book-dialog {
+  width: min(480px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: clamp(18px, 4vw, 28px);
+  border: 0;
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 32px 80px -24px rgba(36, 25, 28, 0.6);
+}
+
+.book-dialog::backdrop {
+  background: rgba(36, 25, 28, 0.55);
+}
+
+.book-dialog__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.book-dialog__close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -8px -8px -8px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.book-dialog__close:hover {
+  background: var(--blush);
+}
+
+.book-dialog__close svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* On phones the dialog is a sheet that rises from the bottom, under the thumb. */
+@media (max-width: 559px) {
+  .book-dialog {
+    width: 100%;
+    max-width: 100%;
+    margin: auto 0 0;
+    padding-bottom: max(20px, env(safe-area-inset-bottom));
+    border-radius: 16px 16px 0 0;
+  }
+}

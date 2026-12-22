@@ -1,0 +1,130 @@
+(() => {
+  'use strict';
+
+  const TIME_ZONE = 'America/Los_Angeles';
+
+  // Dates every salon is closed, as 'YYYY-MM-DD' in Pacific time, e.g. '2026-12-25'.
+  // On these dates the status reads "Closed today" instead of following the usual hours.
+  const CLOSED_DATES = [];
+
+  const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+  /* ---------- Booking dialog ---------- */
+
+  // Every [data-book] link points at #book, so it still works if the dialog can't open.
+  const dialog = document.getElementById('book-dialog');
+  const salonList = document.querySelector('.salons');
+
+  if (dialog && salonList && typeof dialog.showModal === 'function') {
+    dialog.querySelector('[data-book-list]').append(salonList.cloneNode(true));
+
+    document.querySelectorAll('[data-book]').forEach((link) => {
+      link.addEventListener('click', (event) => {
+        event.preventDefault();
+        dialog.showModal();
+      });
+    });
+
+    dialog.querySelector('[data-close]').addEventListener('click', () => dialog.close());
+
+    // A click on the backdrop lands on the dialog element itself.
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+  }
+
+  /* ---------- Open / closed status ---------- */
+
+  // "10-18 9:30-19 …" (Sunday first) becomes [[600, 1080], [570, 1140], …] in minutes.
+  function parseHours(text) {
+    const toMinutes = (value) => {
+      const [hours, minutes = '0'] = value.split(':');
+      return Number(hours) * 60 + Number(minutes);
+    };
+    const days = text.trim().split(/\s+/).map((range) => range.split('-').map(toMinutes));
+    const valid = days.length === 7 && days.every((d) => d.length === 2 && d.every(Number.isFinite));
+    return valid ? days : null;
+  }
+
+  function formatTime(totalMinutes) {
+    const hours = Math.floor(totalMinutes / 60);
+    const minutes = totalMinutes % 60;
+    const hour12 = hours % 12 || 12;
+    const suffix = hours < 12 ? 'am' : 'pm';
+    return minutes ? `${hour12}:${String(minutes).padStart(2, '0')}${suffix}` : `${hour12}${suffix}`;
+  }
+
+  function pacificNow() {
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: TIME_ZONE,
+      weekday: 'short',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    }).formatToParts(new Date());
+    const get = (type) => parts.find((part) => part.type === type).value;
+    return {
+      day: WEEKDAYS.indexOf(get('weekday')),
+      minutes: (Number(get('hour')) % 24) * 60 + Number(get('minute')),
+      year: Number(get('year')),
+      month: Number(get('month')),
+      date: Number(get('day')),
+    };
+  }
+
+  function dateKey(now, offsetDays) {
+    const d = new Date(Date.UTC(now.year, now.month - 1, now.date + offsetDays));
+    return d.toISOString().slice(0, 10);
+  }
+
+  function statusFor(hours, now) {
+    const closedToday = CLOSED_DATES.includes(dateKey(now, 0));
+    const [opens, closes] = hours[now.day];
+
+    if (!closedToday && now.minutes >= opens && now.minutes < closes) {
+      return { state: 'open', text: `Open until ${formatTime(closes)}` };
+    }
+    if (!closedToday && now.minutes < opens) {
+      return { state: 'closed', text: `Closed · opens ${formatTime(opens)}` };
+    }
+    for (let offset = 1; offset <= 7; offset += 1) {
+      if (CLOSED_DATES.includes(dateKey(now, offset))) continue;
+      const day = (now.day + offset) % 7;
+      const when = offset === 1 ? '' : `${WEEKDAYS[day]} `;
+      const prefix = closedToday ? 'Closed today' : 'Closed';
+      return { state: 'closed', text: `${prefix} · opens ${when}${formatTime(hours[day][0])}` };
+    }
+    return { state: 'closed', text: 'Closed' };
+  }
+
+  const salons = [...document.querySelectorAll('[data-salon][data-hours]')]
+    .map((card) => ({ id: card.dataset.salon, hours: parseHours(card.dataset.hours) }))
+    .filter((salon) => salon.hours);
+
+  function refresh() {
+    let now;
+    try {
+      now = pacificNow();
+    } catch (error) {
+      return; // No time zone support: leave the "Open 7 days" fallback text in place.
+    }
+
+    salons.forEach(({ id, hours }) => {
+      const status = statusFor(hours, now);
+      document.querySelectorAll(`[data-salon="${id}"] [data-status]`).forEach((el) => {
+        el.textContent = status.text;
+        el.dataset.state = status.state;
+      });
+    });
+
+    document.querySelectorAll('.hours [data-days]').forEach((row) => {
+      row.classList.toggle('is-today', row.dataset.days.split(' ').includes(String(now.day)));
+    });
+  }
+
+  refresh();
+  setInterval(refresh, 60 * 1000);
+})();
