@@ -5,7 +5,10 @@
 
   // Dates every salon is closed, as 'YYYY-MM-DD' in Pacific time, e.g. '2026-12-25'.
   // On these dates the status reads "Closed today" instead of following the usual hours.
-  const CLOSED_DATES = [];
+  const CLOSED_DATES = [
+    '2026-12-25', // Christmas Day
+    '2027-01-01', // New Year's Day
+  ];
 
   const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -84,18 +87,19 @@
     const closedToday = CLOSED_DATES.includes(dateKey(now, 0));
     const [opens, closes] = hours[now.day];
 
-    if (!closedToday && now.minutes >= opens && now.minutes < closes) {
+    if (closedToday) return { state: 'closed', text: 'Closed today' };
+
+    if (now.minutes >= opens && now.minutes < closes) {
       return { state: 'open', text: `Open until ${formatTime(closes)}` };
     }
-    if (!closedToday && now.minutes < opens) {
+    if (now.minutes < opens) {
       return { state: 'closed', text: `Closed · opens ${formatTime(opens)}` };
     }
     for (let offset = 1; offset <= 7; offset += 1) {
       if (CLOSED_DATES.includes(dateKey(now, offset))) continue;
       const day = (now.day + offset) % 7;
       const when = offset === 1 ? '' : `${WEEKDAYS[day]} `;
-      const prefix = closedToday ? 'Closed today' : 'Closed';
-      return { state: 'closed', text: `${prefix} · opens ${when}${formatTime(hours[day][0])}` };
+      return { state: 'closed', text: `Closed · opens ${when}${formatTime(hours[day][0])}` };
     }
     return { state: 'closed', text: 'Closed' };
   }
