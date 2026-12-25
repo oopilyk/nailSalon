@@ -3,12 +3,36 @@
 
   const TIME_ZONE = 'America/Los_Angeles';
 
-  // Dates every salon is closed, as 'YYYY-MM-DD' in Pacific time, e.g. '2026-12-25'.
-  // On these dates the status reads "Closed today" instead of following the usual hours.
-  const CLOSED_DATES = [
-    '2026-12-25', // Christmas Day
-    '2027-01-01', // New Year's Day
-  ];
+  // Extra one-off closures, as 'YYYY-MM-DD' in Pacific time. The yearly holidays are in isHoliday().
+  const CLOSED_DATES = [];
+
+  // Every salon closes on: New Year's Day, Easter Sunday, Memorial Day, July 4, Labor Day,
+  // Thanksgiving and Christmas. If this list changes, update the text in the Locations section too.
+  function isHoliday(key) {
+    const [year, month, date] = key.split('-').map(Number);
+    const weekday = new Date(Date.UTC(year, month - 1, date)).getUTCDay();
+    if (['01-01', '07-04', '12-25'].includes(key.slice(5))) return true;
+    if (month === 5 && weekday === 1 && date >= 25) return true; // Last Monday in May
+    if (month === 9 && weekday === 1 && date <= 7) return true; // First Monday in September
+    if (month === 11 && weekday === 4 && date >= 22 && date <= 28) return true; // Fourth Thursday
+    return key === easterSunday(year);
+  }
+
+  // Gregorian Easter (the "anonymous" algorithm).
+  function easterSunday(year) {
+    const a = year % 19;
+    const b = Math.floor(year / 100);
+    const c = year % 100;
+    const g = Math.floor((8 * b + 13) / 25);
+    const h = (19 * a + b - Math.floor(b / 4) - g + 15) % 30;
+    const l = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - h - (c % 4)) % 7;
+    const m = Math.floor((a + 11 * h + 22 * l) / 451);
+    const n = h + l - 7 * m + 114;
+    const pad = (value) => String(value).padStart(2, '0');
+    return `${year}-${pad(Math.floor(n / 31))}-${pad((n % 31) + 1)}`;
+  }
+
+  const isClosed = (key) => isHoliday(key) || CLOSED_DATES.includes(key);
 
   const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -84,7 +108,7 @@
   }
 
   function statusFor(hours, now) {
-    const closedToday = CLOSED_DATES.includes(dateKey(now, 0));
+    const closedToday = isClosed(dateKey(now, 0));
     const [opens, closes] = hours[now.day];
 
     if (closedToday) return { state: 'closed', text: 'Closed today' };
@@ -96,7 +120,7 @@
       return { state: 'closed', text: `Closed · opens ${formatTime(opens)}` };
     }
     for (let offset = 1; offset <= 7; offset += 1) {
-      if (CLOSED_DATES.includes(dateKey(now, offset))) continue;
+      if (isClosed(dateKey(now, offset))) continue;
       const day = (now.day + offset) % 7;
       const when = offset === 1 ? '' : `${WEEKDAYS[day]} `;
       return { state: 'closed', text: `Closed · opens ${when}${formatTime(hours[day][0])}` };

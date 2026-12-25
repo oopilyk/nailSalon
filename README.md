@@ -20,7 +20,7 @@ Booking is by phone. The first screen lists the four salons, each with a button 
 | --- | --- |
 | A phone number | `index.html`: the hero panel, the Locations section, the footer, and the JSON-LD block in `<head>` |
 | Opening hours | `index.html`: the hours shown in the Locations section, the `data-hours` attribute on the same card (Sunday first, 24-hour time), and the JSON-LD block |
-| Holiday closures | `script.js`: add dates to `CLOSED_DATES` |
+| Holiday closures | `script.js`: yearly holidays are in `isHoliday()`, one-off dates go in `CLOSED_DATES`. Also update the sentence in the Locations section |
 | Services and prices | `index.html`: the Services section |
 | Colors and fonts | `styles.css`: the `:root` block at the top |
 

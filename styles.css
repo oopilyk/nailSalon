@@ -326,7 +326,7 @@ figure {
   width: 100%;
   aspect-ratio: 16 / 9;
   object-fit: cover;
-  object-position: 70% 35%;
+  object-position: center;
   border-radius: 4px;
 }
 
@@ -554,6 +554,33 @@ figure {
   border-top: 1px solid var(--line);
 }
 
+.looks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 14px;
+  margin-bottom: clamp(36px, 5vw, 64px);
+}
+
+@media (min-width: 760px) {
+  .looks {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px;
+  }
+}
+
+.looks img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.looks figcaption {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
 .menu {
   display: grid;
   gap: 24px;
@@ -561,7 +588,7 @@ figure {
   border-top: 1px solid var(--line);
 }
 
-.section__head + .menu {
+.looks + .menu {
   padding-top: 0;
   border-top: 0;
 }
@@ -583,19 +610,25 @@ figure {
   color: var(--muted);
 }
 
-/* The arch is a fingernail silhouette. Images only show beside the menu on wide screens. */
+/* The arch is a fingernail silhouette. Phones get a plain wide crop instead. */
 .menu__side img {
-  display: none;
   width: 100%;
-  margin-top: 24px;
-  aspect-ratio: 4 / 5;
+  height: auto;
+  margin-top: 20px;
+  aspect-ratio: 3 / 2;
   object-fit: cover;
-  border-radius: 999px 999px 4px 4px;
+  border-radius: 4px;
+}
+
+.menu__side .pos-high {
+  object-position: 50% 30%;
 }
 
 @media (min-width: 900px) {
   .menu__side img {
-    display: block;
+    margin-top: 24px;
+    aspect-ratio: 4 / 5;
+    border-radius: 999px 999px 4px 4px;
   }
 }
 
