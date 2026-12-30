@@ -26,4 +26,11 @@ Booking is by phone. The first screen lists the four salons, each with a button 
 
 ## Publishing
 
-Any static host works. For GitHub Pages: Settings → Pages → Deploy from a branch → `main`, folder `/ (root)`.
+The live site is on Bluehost, next to the old WordPress install that still runs gift cards.
+
+- Upload `index.html` to `public_html` **renamed to `new-home.html`**. Never upload it as `index.html`: that breaks WordPress checkout and PayPal, which use the home address.
+- `styles.css`, `script.js` and `assets/` keep their names.
+- A rule at the top of `public_html/.htaccess` ("BEGIN new homepage") shows `new-home.html` to ordinary visitors. Remove that block to bring back the old homepage.
+- `wordpress/gift-card-pages.css` is a copy of the styling saved in WordPress under Appearance > Customize > Additional CSS.
+
+GitHub Pages (`main`, root folder) is only a preview. Pushing does not update the live site.
