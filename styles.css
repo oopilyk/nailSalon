@@ -324,7 +324,7 @@ figure {
 
 .hero__photo img {
   width: 100%;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 5 / 4;
   object-fit: cover;
   object-position: center;
   border-radius: 4px;
