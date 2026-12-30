@@ -641,6 +641,17 @@ figure {
   list-style: none;
 }
 
+.price-list--tight {
+  gap: 14px;
+}
+
+.menu__lists h4 {
+  margin: 36px 0 14px;
+  font-family: var(--display);
+  font-size: 1.5rem;
+  font-weight: 500;
+}
+
 .price-list--compact {
   gap: 14px 56px;
 }
